@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUA · Flores y detalles con amor</title>
+<meta name="description" content="Tienda virtual de LUA en Tuluá: arreglos florales, fresas con chocolate, cheesecakes y detalles Hot Wheels. Arma tu carrito y envía tu pedido por WhatsApp.">
+<meta property="og:title" content="LUA · Flores y detalles con amor">
+<meta property="og:description" content="Arreglos florales, fresas con chocolate y detalles hechos a mano en Tuluá. Pide fácil por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+
+<script>
+var CONFIG = {
+  whatsapp: "573153653862",
+  instagram: "https://www.instagram.com/lua_lua_0/",
+  tiktok: "https://www.tiktok.com/@lua_lua_000",
+  lpTag: "LP-test",
+  notaTransaccion: "Aceptamos Nequi, Daviplata y transferencia. Envía el comprobante en el chat de WhatsApp."
+};
+
+var CATEGORIAS = [
+  { n: "Flores",     e: "🌹", d: "Ramos y arreglos para cada ocasión." },
+  { n: "Fresas",     e: "🍓", d: "Fresas bañadas en chocolate." },
+  { n: "Cheesecake", e: "🍰", d: "Postres en vasito, listos para regalar." },
+  { n: "Hot Wheels", e: "🏎️", d: "Detalles para coleccionistas." }
+];
+
+/* =========================================================
+   EXTRAS RÁPIDOS (aparecen dentro del carrito)
+   Para agregar uno nuevo, copia y pega una línea y cambia el id.
+   ========================================================= */
+var EXTRAS = [
+  { id: "ext-globo",   name: "Globo metálico",        price: 10000, e: "🎈" },
+  { id: "ext-choco",   name: "Caja de chocolates",    price: 15000, e: "🍫" },
+  { id: "ext-tarjeta", name: "Tarjeta personalizada", price: 0,     e: "💌" }
+];
+
+/* =========================================================
+   ZONA PARA AGREGAR, EDITAR U OCULTAR PRODUCTOS
+   ---------------------------------------------------------
+   CÓMO AGREGAR UN PRODUCTO NUEVO:
+   1. Copia esta línea de plantilla (sin los //) y pégala debajo del último producto:
+      {id:10, activo:true, cat:"Flores", name:"Nombre del producto", desc:"Descripción corta.", price:50000, foto:"", e:"🎁", bg:"#f4c3c8"},
+   2. Cambia el "id" por un número que NO esté repetido (ej. 10, 11, 12...).
+   3. En "cat" usa exactamente una de estas categorías: "Flores", "Fresas", "Cheesecake", "Hot Wheels".
+   4. Pon la coma (,) al final de cada producto, excepto en el último de la lista.
+   5. Para ocultar un producto temporalmente sin borrarlo, cambia activo:true a activo:false.
+   6. En "foto" pon la ruta o enlace de la imagen (ej. "fotos/ramo.jpg"). Si está vacía (""), se muestra el emoji "e".
+   ========================================================= */
+var PRODUCTOS = [
+  /* --- FLORES --- */
+  {id:1, activo:true, cat:"Flores",     name:"Ramo de girasoles",            desc:"Girasoles con gypsophila y papel kraft.",                 price:65000,  foto:"", e:"🌻", bg:"#f7e3a1"},
+  {id:2, activo:true, cat:"Flores",     name:"Ramo de rosas rojas",          desc:"Rosas rojas con follaje y lazo dorado.",                  price:85000,  foto:"", e:"🌹", bg:"#f4c3c8"},
+  {id:3, activo:true, cat:"Flores",     name:"Canasta de rosas y lirios",    desc:"Canasta con rosas, lirios y moño rojo.",                  price:120000, foto:"", e:"💐", bg:"#f9d9dd"},
+  {id:4, activo:true, cat:"Flores",     name:"Ramo de 50 rosas (clásico)",   desc:"Envoltura tradicional, hecho a pedido.",                  price:350000, foto:"", e:"🌹", bg:"#e9a0aa"},
+  {id:5, activo:true, cat:"Flores",     name:"Ramo de 50 rosas (premium)",   desc:"Presentación especial con base/extras, hecho a pedido.",  price:450000, foto:"", e:"🌹", bg:"#e9a0ee"},
+
+  /* --- FRESAS --- */
+  {id:6, activo:true, cat:"Fresas",     name:"Caja de fresas con chocolate", desc:"Fresas bañadas en chocolate, en caja de regalo.",         price:45000,  foto:"", e:"🍓", bg:"#f2c9d0"},
+
+  /* --- CHEESECAKE --- */
+  {id:7, activo:true, cat:"Cheesecake", name:"Cheesecake navideño",          desc:"Vasito de cheesecake con decoración de temporada.",       price:15000,  foto:"", e:"🍰", bg:"#f1e2c9"},
+
+  /* --- HOT WHEELS --- */
+  {id:8, activo:true, cat:"Hot Wheels", name:"Ramo Hot Wheels",              desc:"Carro Hot Wheels envuelto como ramo.",                    price:55000,  foto:"", e:"🏎️", bg:"#d9d4d0"},
+  {id:9, activo:true, cat:"Hot Wheels", name:"Caja regalo Hot Wheels",       desc:"Caja negra con moño rojo y carro de colección.",          price:50000,  foto:"", e:"🎁", bg:"#cfc7c2"}
+
+  /* <-- Pega aquí nuevos productos (recuerda poner coma al producto de arriba) */
+];
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#fbf3f1;
+  --surface:#fff;
+  --ink:#1a1214;
+  --muted:#6b5a5d;
+  --line:#ecd9d5;
+  --red:#b3122d;
+  --gold:#c9a24b;
+  --blush:#f6d5d9;
+  --black:#0e0b0c;
+  --display:"Fraunces",Georgia,serif;
+  --body:"DM Sans",system-ui,sans-serif;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#120d0e;--surface:#1c1517;--ink:#f7ece9;--muted:#b9a5a8;--line:#33262a;--blush:#3a1e25}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#120d0e;--surface:#1c1517;--ink:#f7ece9;--muted:#b9a5a8;--line:#33262a;--blush:#3a1e25}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--safe-t) + 64px);scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-text-size-adjust:100%}
+body.drawer-open{overflow:hidden;touch-action:none}
+body.has-float{padding-bottom:calc(88px + var(--safe-b))}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0}
+a{color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+section{padding:52px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head h2{font-size:clamp(26px,6vw,42px)}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:700 15px var(--body);text-decoration:none;cursor:pointer;text-align:center}
+.btn.alt{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:42px;padding:9px 14px;font-size:14px}
+.btn.disabled{opacity:.5;pointer-events:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Barra superior */
+header.top{position:sticky;top:0;z-index:20;background:var(--black);color:#f7ece9;padding-top:var(--safe-t)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:58px}
+.logo{font-family:var(--display);font-size:24px;letter-spacing:.18em;color:var(--gold);text-decoration:none;margin-right:auto}
+header nav{display:flex;gap:18px;font-size:14px}
+header nav a{text-decoration:none;opacity:.85}
+header nav a:hover{opacity:1;color:var(--gold)}
+.cartbtn{min-height:38px;background:var(--gold);color:var(--black);border:0;border-radius:999px;padding:7px 15px;font:700 14px var(--body);cursor:pointer;white-space:nowrap}
+
+/* Hero */
+.hero{background:var(--black);color:#f7ece9;padding:64px 0 76px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:0;bottom:0;width:150px;background:var(--red);transform:skewX(-8deg);opacity:.9}
+.hero::before{content:"";position:absolute;right:110px;top:0;bottom:0;width:14px;background:var(--gold);transform:skewX(-8deg)}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,9.5vw,88px);max-width:11ch}
+.hero h1 em{color:var(--gold);font-weight:400}
+.hero p{max-width:44ch;color:#d9c7c3;font-size:17px;margin:16px 0 24px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero-note{display:block;margin-top:14px;color:#b9a5a8;font-size:13px}
+
+/* Franja de beneficios */
+.benefits{background:var(--surface);border-bottom:1px solid var(--line);padding:18px 0}
+.benefits .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.benefit{display:flex;align-items:center;gap:12px}
+.benefit .bi{font-size:24px;flex-shrink:0}
+.benefit strong{display:block;font-size:14px;line-height:1.2}
+.benefit span{display:block;font-size:13px;color:var(--muted)}
+
+/* Filtros de categoría y presupuesto */
+.tabs,.budget-bar{display:flex;gap:8px;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar,.budget-bar::-webkit-scrollbar{display:none}
+.tabs{flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;min-height:38px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 14px var(--body);text-decoration:none;white-space:nowrap;cursor:pointer}
+.tab:hover,.tab.active{border-color:var(--red)}
+.budget-bar{align-items:center;flex-wrap:wrap;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.budget-label{font-size:13px;font-weight:700;color:var(--muted);margin-right:2px;white-space:nowrap}
+.bchip{display:inline-flex;align-items:center;min-height:36px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;font:500 13px var(--body);cursor:pointer;white-space:nowrap}
+.bchip:hover{border-color:var(--red)}
+.bchip.active{background:var(--red);border-color:var(--red);color:#fff}
+.no-results{padding:32px 18px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
+
+/* Catálogo */
+.cat{margin-top:40px}.cat:first-child{margin-top:0}
+.cat-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:16px}
+.cat-head .ce{font-size:28px;flex-shrink:0}
+.cat-head h3{font-size:24px}
+.cat-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.cat-head .n{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{position:relative;aspect-ratio:4/3;display:grid;place-items:center;font-size:56px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .body{padding:14px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card h4{font:600 18px/1.2 var(--display);margin:0}
+.card .desc{color:var(--muted);font-size:13px;line-height:1.4;flex:1}
+.price{font-weight:700;font-size:17px;margin-top:2px}
+.add{width:100%;min-height:42px;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 10px;font:700 14px var(--body);cursor:pointer;margin-top:8px}
+.add:hover,.add:active{background:var(--red);color:#fff}
+
+/* Cómo pedir */
+.how{background:var(--blush)}
+.how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:0;margin:0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;padding-top:12px;border-top:3px solid var(--red)}
+.how li::before{content:"Paso " counter(s);display:block;font:700 12px var(--body);color:var(--red);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.how strong{font-family:var(--display);font-size:19px;display:block;margin-bottom:2px}
+.how-schedule{margin:20px 0 0;padding:12px 14px;background:var(--surface);border-left:4px solid var(--red);border-radius:8px;font-size:14px;color:var(--ink)}
+
+/* Testimonios */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.review{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.review .stars{color:var(--gold);font-size:15px;letter-spacing:.1em}
+.review p{margin:0;font-size:15px;color:var(--ink);flex:1}
+.review .who{font-size:13px;color:var(--muted)}
+.review .who strong{color:var(--ink)}
+
+/* Preguntas frecuentes */
+.faq{padding-top:0}
+.faq-list{display:grid;gap:10px;max-width:760px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.faq summary{font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;color:var(--red);font-weight:400;line-height:1;flex-shrink:0}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:10px 0 0;color:var(--muted);font-size:14px}
+
+/* Contacto */
+.contact{background:var(--black);color:#f7ece9}
+.contact .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
+.contact h2{font-size:clamp(26px,6vw,42px);margin-bottom:12px}
+.contact ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px;color:#d9c7c3}
+.contact a{color:var(--gold)}
+form{display:grid;gap:12px}
+input,textarea,select{font-size:16px} /* evita zoom automático en iPhone */
+.contact input,.contact textarea{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #3b2d30;background:#1c1517;color:#f7ece9;font-family:var(--body)}
+footer{background:#000;color:#9c8a8d;text-align:center;padding:20px 16px calc(20px + var(--safe-b));font-size:13px}
+
+/* Barra flotante del carrito */
+.float-cart{position:fixed;left:50%;bottom:calc(var(--safe-b) + 14px);transform:translateX(-50%) translateY(140%);background:var(--black);color:#f7ece9;border:1.5px solid var(--gold);border-radius:999px;padding:12px 20px;min-height:48px;display:flex;align-items:center;gap:12px;font:700 14px var(--body);box-shadow:0 10px 26px rgba(0,0,0,.4);z-index:30;cursor:pointer;transition:transform .25s;max-width:calc(100% - 24px);white-space:nowrap}
+.float-cart.show{transform:translateX(-50%) translateY(0)}
+.float-cart .badge{background:var(--gold);color:var(--black);border-radius:999px;padding:2px 9px;font-size:13px}
+.float-cart .ftotal{color:var(--gold)}
+
+/* Panel lateral del carrito */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);height:100vh;height:100dvh;background:var(--surface);color:var(--ink);z-index:40;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 14px);box-shadow:-8px 0 30px rgba(0,0,0,.3)}
+.drawer.open{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-shrink:0}
+.drawer h2{font-size:24px}
+.x{width:42px;height:42px;display:grid;place-items:center;background:none;border:0;border-radius:50%;font-size:28px;color:var(--ink);cursor:pointer;margin-right:-8px}
+.drawer-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;display:flex;flex-direction:column;gap:12px}
+.items{display:grid;gap:10px;align-content:start}
+.row{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:14px;font-weight:700}
+.thumb{position:relative;width:46px;height:46px;border-radius:8px;overflow:hidden;display:grid;place-items:center;font-size:24px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;display:grid;place-items:center;cursor:pointer}
+
+/* Extras dentro del carrito */
+.extras-box{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px}
+.extras-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.extras-list{display:grid;gap:6px}
+.extra-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px}
+.extra-item button{min-height:34px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:700 12px var(--body);cursor:pointer;white-space:nowrap}
+.extra-item button.added{background:var(--red);border-color:var(--red);color:#fff}
+
+.checkout{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.checkout label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:2px}
+.checkout input,.checkout select{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+.checkout-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay-note{font-size:12px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:2px 0 0}
+
+.sent-banner{display:none;background:var(--blush);border:1px solid var(--red);border-radius:10px;padding:10px 12px;font-size:13px;align-items:center;justify-content:space-between;gap:10px}
+.sent-banner.show{display:flex}
+.sent-banner button{background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:700 12px var(--body);cursor:pointer;white-space:nowrap}
+
+.drawer-foot{flex-shrink:0;padding-top:6px;border-top:1px solid var(--line);margin-top:6px;background:var(--surface)}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:19px;padding:4px 0 10px}
+.drawer-actions{display:grid;gap:8px}
+.drawer-secondary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:50;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Ajustes específicos para teléfonos */
+@media(max-width:640px){
+  header nav{display:none}
+  section{padding:40px 0}
+  .hero{padding:48px 0 52px}
+  .hero::after{opacity:.22;width:120px}
+  .hero::before{opacity:.3;right:76px;width:10px}
+  .hero p{font-size:16px;margin:14px 0 20px}
+  .hero-actions{flex-direction:column}
+  .hero-actions .btn{width:100%}
+  .benefits{padding:14px 0}
+  .benefits .wrap{grid-template-columns:1fr;gap:10px}
+  .tabs,.budget-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+  .budget-bar{margin-bottom:18px;padding-bottom:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pic{aspect-ratio:1/1;font-size:44px}
+  .card .body{padding:10px}
+  .card h4{font-size:15px}
+  .card .desc{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .price{font-size:15px}
+  .add{min-height:38px;font-size:13px;padding:7px 8px}
+  .checkout-row{grid-template-columns:1fr}
+  .float-cart{width:calc(100% - 28px);justify-content:space-between;padding:12px 18px}
+}
+@media(max-width:360px){
+  .grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="#inicio">LUA</a>
+  <nav><a href="#productos">Productos</a><a href="#pedidos">Cómo pedir</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a></nav>
+  <button class="cartbtn" id="open">Carrito (<span id="count">0</span>)</button>
+</div></header>
+
+<main id="inicio">
+
+<div class="hero"><div class="wrap">
+  <h1>Regala amor, regala <em>Lua</em></h1>
+  <p>Arreglos florales, fresas con chocolate y detalles hechos a mano en Tuluá. Con envíos.</p>
+  <div class="hero-actions">
+    <a class="btn" href="#productos">Ver productos</a>
+    <a class="btn alt" href="#contacto">Escríbenos</a>
+  </div>
+  <span class="hero-note">Pedidos para el mismo día antes de las 2:00 p. m. · Confirmación por WhatsApp</span>
+</div></div>
+
+<div class="benefits"><div class="wrap">
+  <div class="benefit"><span class="bi" aria-hidden="true">🚚</span><div><strong>Envíos en Tuluá</strong><span>Domicilios rápidos y envíos a otras ciudades</span></div></div>
+  <div class="benefit"><span class="bi" aria-hidden="true">💳</span><div><strong>Pago fácil</strong><span>Nequi, Daviplata, transferencia o efectivo</span></div></div>
+  <div class="benefit"><span class="bi" aria-hidden="true">🎀</span><div><strong>Hecho a mano</strong><span>Cada detalle se arma bajo pedido</span></div></div>
+</div></div>
+
+<section id="productos"><div class="wrap">
+  <div class="sec-head">
+    <div><h2>Nuestros productos</h2><p>Elige, agrega al carrito y envía tu pedido por WhatsApp.</p></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="budget-bar" role="group" aria-label="Filtrar por presupuesto">
+    <span class="budget-label">Presupuesto:</span>
+    <button class="bchip active" type="button" data-budget="all">Todos</button>
+    <button class="bchip" type="button" data-budget="low">Menos de $50k</button>
+    <button class="bchip" type="button" data-budget="mid">$50k – $120k</button>
+    <button class="bchip" type="button" data-budget="high">Especiales</button>
+  </div>
+  <div id="cats"></div>
+</div></section>
+
+<section class="how" id="pedidos"><div class="wrap">
+  <div class="sec-head"><h2>Cómo pedir</h2></div>
+  <ol>
+    <li><strong>Elige tu detalle</strong>Agrega al carrito lo que quieras regalar.</li>
+    <li><strong>Envía el pedido</strong>Se abre WhatsApp con tu lista lista para enviar.</li>
+    <li><strong>Confirma y paga</strong>Acordamos fecha, dirección y método de pago.</li>
+    <li><strong>Recibe con amor</strong>Entregamos en Tuluá o enviamos a tu ciudad.</li>
+  </ol>
+  <p class="how-schedule">🕒 <strong>Horarios:</strong> entregas en Tuluá de lunes a domingo. Para entrega el mismo día, confirma tu pedido antes de las 2:00 p. m.</p>
+</div></section>
+
+<section id="resenas"><div class="wrap">
+  <div class="sec-head">
+    <div><h2>Lo que dicen quienes regalan LUA</h2><p>Clientes reales en Tuluá y alrededores.</p></div>
+  </div>
+  <div class="reviews-grid">
+    <article class="review">
+      <div class="stars" aria-label="5 de 5 estrellas">★★★★★</div>
+      <p>“Llegó súper puntual y las rosas estaban fresquísimas. La presentación tal cual me la imaginé.”</p>
+      <div class="who"><strong>Camila R.</strong> · Ramo de rosas rojas</div>
+    </article>
+    <article class="review">
+      <div class="stars" aria-label="5 de 5 estrellas">★★★★★</div>
+      <p>“Pedí la caja de fresas con chocolate para un cumpleaños y fue un éxito total. Muy buena atención.”</p>
+      <div class="who"><strong>Santiago M.</strong> · Fresas con chocolate</div>
+    </article>
+    <article class="review">
+      <div class="stars" aria-label="5 de 5 estrellas">★★★★★</div>
+      <p>“El ramo de Hot Wheels quedó increíble, súper bien armado y me confirmaron todo rápido por WhatsApp.”</p>
+      <div class="who"><strong>Valeria G.</strong> · Ramo Hot Wheels</div>
+    </article>
+  </div>
+</div></section>
+
+<section class="faq" id="preguntas"><div class="wrap">
+  <div class="sec-head">
+    <div><h2>Preguntas frecuentes</h2><p>Dudas rápidas antes de hacer tu pedido.</p></div>
+  </div>
+  <div class="faq-list">
+    <details>
+      <summary>¿Cuánto cuesta el domicilio en Tuluá?</summary>
+      <p>El valor del domicilio depende del barrio o punto de entrega. Te lo confirmamos exacto por WhatsApp antes de que pagues.</p>
+    </details>
+    <details>
+      <summary>¿Con cuánta anticipación debo pedir?</summary>
+      <p>Para entregas el mismo día en Tuluá, escríbenos antes de las 2:00 p. m. Para ramos especiales (como el de 50 rosas) o fechas pico, te recomendamos apartar con al menos 1 día de anticipación.</p>
+    </details>
+    <details>
+      <summary>¿Puedo cambiar los colores del ramo o el tipo de chocolate?</summary>
+      <p>Sí. Escríbenos el detalle en la casilla de dedicatoria del carrito o directamente en el chat de WhatsApp y lo ajustamos según disponibilidad.</p>
+    </details>
+    <details>
+      <summary>¿Cómo funciona el pago si es para otra ciudad?</summary>
+      <p>Para envíos fuera de Tuluá el pago se realiza por Nequi, Daviplata o transferencia antes del despacho. Envíanos el comprobante por WhatsApp para programar tu envío.</p>
+    </details>
+  </div>
+</div></section>
+
+<section class="contact" id="contacto"><div class="wrap cols">
+  <div>
+    <h2>Hablemos</h2>
+    <p>Cuéntanos qué quieres regalar y para cuándo. Te respondemos por WhatsApp.</p>
+    <ul>
+      <li>📍 Tuluá, Valle del Cauca</li>
+      <li>🚚 Envíos disponibles</li>
+      <li>💬 <a id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a></li>
+      <li>📷 <a href="#" data-link="instagram" target="_blank" rel="noopener">Instagram @lua_lua_0</a></li>
+      <li>🎵 <a href="#" data-link="tiktok" target="_blank" rel="noopener">TikTok @lua_lua_000</a></li>
+    </ul>
+  </div>
+  <form id="form">
+    <input id="n" placeholder="Tu nombre" required aria-label="Tu nombre">
+    <textarea id="m" rows="4" placeholder="¿Qué te gustaría pedir?" required aria-label="Mensaje"></textarea>
+    <button class="btn" type="submit">Enviar por WhatsApp</button>
+  </form>
+</div></section>
+</main>
+
+<footer>© 2026 LUA · Tuluá, Colombia · Hecho con amor</footer>
+
+<button class="float-cart" id="float-open" type="button" aria-label="Abrir carrito">
+  <span><span class="badge" id="fcount">0</span> Ver pedido</span>
+  <span class="ftotal" id="ftotal">$0</span>
+</button>
+
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
+  <header><h2>Tu pedido</h2><button class="x" id="close" aria-label="Cerrar carrito">×</button></header>
+  <div class="drawer-scroll">
+    <div class="sent-banner" id="sent-banner">
+      <span>¿Ya enviaste el pedido por WhatsApp?</span>
+      <button type="button" id="confirm-clear">Vaciar</button>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="extras-box" id="extras-box">
+      <span class="extras-title">Suma un detalle extra</span>
+      <div class="extras-list" id="extras-list"></div>
+    </div>
+    <div class="checkout" id="checkout">
+      <div class="checkout-row">
+        <div>
+          <label for="c-nombre">Nombre</label>
+          <input id="c-nombre" type="text" placeholder="Quien pide" autocomplete="name" required>
+        </div>
+        <div>
+          <label for="c-telefono">Teléfono / WhatsApp</label>
+          <input id="c-telefono" type="tel" placeholder="315..." autocomplete="tel" inputmode="tel" required>
+        </div>
+      </div>
+      <div class="checkout-row">
+        <div>
+          <label for="c-entrega">Tipo de entrega</label>
+          <select id="c-entrega">
+            <option value="Domicilio en Tuluá">Domicilio en Tuluá</option>
+            <option value="Recoger / Envío otra ciudad">Recoger / Envío otra ciudad</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-fecha">Fecha y franja</label>
+          <input id="c-fecha" type="text" placeholder="Ej. Mañana tarde">
+        </div>
+      </div>
+      <div>
+        <label for="c-direccion">Dirección</label>
+        <input id="c-direccion" type="text" placeholder="Dirección o punto de entrega" autocomplete="street-address" required>
+      </div>
+      <div>
+        <label for="c-pago">Método de pago</label>
+        <select id="c-pago" required>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Transacción">Transacción</option>
+        </select>
+      </div>
+      <p class="pay-note" id="pay-note"></p>
+      <div>
+        <label for="c-nota">Dedicatoria / tarjeta (opcional)</label>
+        <input id="c-nota" type="text" placeholder="Mensaje para el detalle">
+      </div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <div class="total"><span>Total</span><span id="total">$0</span></div>
+    <div class="drawer-actions">
+      <a class="btn" id="wa-send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+      <div class="drawer-secondary" id="cart-tools">
+        <button class="btn ghost" type="button" id="copy-order">Copiar resumen</button>
+        <button class="btn ghost" type="button" id="clear-cart">Vaciar carrito</button>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var pesos = function (n) { return n === 0 ? "Gratis" : "$" + n.toLocaleString("es-CO"); };
+var toastTimer;
+function aviso(texto) {
+  var t = $("toast"); t.textContent = texto; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+}
+function linkWhatsApp(texto) {
+  return "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(texto);
+}
+function foto(p) {
+  return p.foto ? '<img src="' + p.foto + '" alt="' + p.name + '" loading="lazy" onerror="this.remove()">' : "";
+}
+function trackEvent(name, params) {
+  if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+  if (typeof window.fbq === "function") window.fbq("trackCustom", name, params || {});
+}
+
+var filtroPresupuesto = "all";
+var carrito = {};
+var extrasSel = {};
+try { var g = localStorage.getItem("lua-cart"); if (g) carrito = JSON.parse(g) || {}; } catch (e) { carrito = {}; }
+try { var ge = localStorage.getItem("lua-extras"); if (ge) extrasSel = JSON.parse(ge) || {}; } catch (e) { extrasSel = {}; }
+function guardar() {
+  try {
+    localStorage.setItem("lua-cart", JSON.stringify(carrito));
+    localStorage.setItem("lua-extras", JSON.stringify(extrasSel));
+  } catch (e) {}
+}
+
+var CAMPOS_CHECKOUT = ["c-nombre", "c-telefono", "c-entrega", "c-fecha", "c-direccion", "c-pago", "c-nota"];
+function guardarCheckout() {
+  var data = {};
+  CAMPOS_CHECKOUT.forEach(function (id) { data[id] = $(id).value; });
+  try { localStorage.setItem("lua-checkout", JSON.stringify(data)); } catch (e) {}
+}
+function cargarCheckout() {
+  try {
+    var raw = localStorage.getItem("lua-checkout");
+    if (!raw) return;
+    var data = JSON.parse(raw) || {};
+    CAMPOS_CHECKOUT.forEach(function (id) {
+      if (typeof data[id] === "string" && data[id] !== "") $(id).value = data[id];
+    });
+  } catch (e) {}
+}
+
+function buscar(id) { return PRODUCTOS.filter(function (p) { return p.id == id && p.activo !== false; })[0]; }
+function tieneItems() {
+  return Object.keys(carrito).some(function (id) { return carrito[id] > 0 && buscar(id); });
+}
+function coincidePresupuesto(p) {
+  if (filtroPresupuesto === "low")  return p.price < 50000;
+  if (filtroPresupuesto === "mid")  return p.price >= 50000 && p.price <= 120000;
+  if (filtroPresupuesto === "high") return p.price > 120000;
+  return true;
+}
+
+function tarjeta(p) {
+  return '<article class="card"><div class="pic" style="background:' + p.bg + '"><span aria-hidden="true">' + p.e + '</span>' + foto(p) + '</div>' +
+    '<div class="body"><h4>' + p.name + '</h4><div class="desc">' + p.desc + '</div><div class="price">' + pesos(p.price) + '</div>' +
+    '<button class="add" data-id="' + p.id + '">Agregar</button></div></article>';
+}
+function dibujarCategorias() {
+  $("tabs").innerHTML = CATEGORIAS.map(function (c, i) {
+    var lista = PRODUCTOS.filter(function (p) { return p.cat === c.n && p.activo !== false && coincidePresupuesto(p); });
+    if (!lista.length) return "";
+    return '<a class="tab" href="#cat-' + i + '">' + c.e + ' ' + c.n + '</a>';
+  }).join("");
+  var htmlCats = CATEGORIAS.map(function (c, i) {
+    var lista = PRODUCTOS.filter(function (p) { return p.cat === c.n && p.activo !== false && coincidePresupuesto(p); });
+    if (!lista.length) return "";
+    return '<div class="cat" id="cat-' + i + '"><div class="cat-head"><span class="ce" aria-hidden="true">' + c.e + '</span>' +
+      '<div><h3>' + c.n + '</h3><p>' + c.d + '</p></div><span class="n">' + lista.length + (lista.length > 1 ? " productos" : " producto") + '</span></div>' +
+      '<div class="grid">' + lista.map(tarjeta).join("") + '</div></div>';
+  }).join("");
+  $("cats").innerHTML = htmlCats || '<p class="no-results">No hay productos en este rango de presupuesto. Prueba con otro filtro.</p>';
+}
+
+function dibujarExtras() {
+  $("extras-list").innerHTML = EXTRAS.map(function (x) {
+    var activo = !!extrasSel[x.id];
+    var etiquetaPrecio = x.price === 0 ? "Gratis" : "+" + pesos(x.price);
+    return '<div class="extra-item"><span>' + x.e + ' ' + x.name + ' (' + etiquetaPrecio + ')</span>' +
+      '<button type="button" data-extra="' + x.id + '" class="' + (activo ? "added" : "") + '">' + (activo ? "Agregado ✓" : "Agregar") + '</button></div>';
+  }).join("");
+}
+
+function actualizarNotaPago() {
+  var pago = $("c-pago").value;
+  $("pay-note").style.display = pago === "Transacción" ? "block" : "none";
+  $("pay-note").textContent = CONFIG.notaTransaccion;
+}
+
+function calcularTotalExtras() {
+  var t = 0;
+  EXTRAS.forEach(function (x) { if (extrasSel[x.id]) t += x.price; });
+  return t;
+}
+
+function construirMensajePedido() {
+  var lineas = ["Hola LUA, quiero hacer este pedido:"], total = 0;
+  Object.keys(carrito).forEach(function (id) {
+    var p = buscar(id); if (!p || carrito[id] <= 0) return;
+    lineas.push("• " + carrito[id] + " x " + p.name + " (" + pesos(p.price * carrito[id]) + ")");
+    total += p.price * carrito[id];
+  });
+  var extrasActivos = EXTRAS.filter(function (x) { return !!extrasSel[x.id]; });
+  if (extrasActivos.length) {
+    lineas.push("Extras:");
+    extrasActivos.forEach(function (x) {
+      lineas.push("• " + x.name + " (" + (x.price === 0 ? "Gratis" : "+" + pesos(x.price)) + ")");
+      total += x.price;
+    });
+  }
+  lineas.push("Total: " + pesos(total) + " (envío por confirmar)");
+  lineas.push("");
+  lineas.push("Datos de entrega:");
+  lineas.push("• Nombre: " + ($("c-nombre").value.trim() || "Por confirmar"));
+  lineas.push("• Teléfono: " + ($("c-telefono").value.trim() || "Por confirmar"));
+  lineas.push("• Entrega: " + $("c-entrega").value);
+  lineas.push("• Fecha/franja: " + ($("c-fecha").value.trim() || "Por acordar"));
+  lineas.push("• Dirección: " + ($("c-direccion").value.trim() || "Por confirmar"));
+  lineas.push("• Método de pago: " + $("c-pago").value);
+  var nota = $("c-nota").value.trim();
+  if (nota) lineas.push("• Dedicatoria: " + nota);
+  if (CONFIG.lpTag) lineas.push("Origen: " + CONFIG.lpTag);
+  return { texto: lineas.join("\n"), total: total };
+}
+
+function sincronizarEnlaceWhatsApp() {
+  var btn = $("wa-send");
+  if (!tieneItems()) {
+    btn.classList.add("disabled");
+    btn.setAttribute("aria-disabled", "true");
+    btn.href = "#";
+    return;
+  }
+  btn.classList.remove("disabled");
+  btn.setAttribute("aria-disabled", "false");
+  btn.href = linkWhatsApp(construirMensajePedido().texto);
+}
+
+function dibujarCarrito() {
+  var ids = Object.keys(carrito), cantidad = 0, total = 0;
+  $("items").innerHTML = ids.length ? ids.map(function (id) {
+    var p = buscar(id); if (!p || carrito[id] <= 0) return "";
+    var q = carrito[id]; cantidad += q; total += q * p.price;
+    return '<div class="row"><div class="thumb" style="background:' + p.bg + '">' + p.e + foto(p) + '</div>' +
+      '<div><strong>' + p.name + '</strong><div class="qty"><button data-d="-1" data-id="' + id + '" aria-label="Quitar uno">−</button>' + q +
+      '<button data-d="1" data-id="' + id + '" aria-label="Agregar uno">+</button></div></div>' +
+      '<div class="row-right"><span>' + pesos(q * p.price) + '</span></div></div>';
+  }).join("") : '<p class="empty">Tu carrito está vacío. Agrega un detalle para empezar.</p>';
+  if (cantidad > 0) total += calcularTotalExtras();
+  $("count").textContent = cantidad;
+  $("total").textContent = "$" + total.toLocaleString("es-CO");
+  $("fcount").textContent = cantidad;
+  $("ftotal").textContent = "$" + total.toLocaleString("es-CO");
+  $("float-open").classList.toggle("show", cantidad > 0);
+  document.body.classList.toggle("has-float", cantidad > 0);
+  $("extras-box").style.display = cantidad ? "grid" : "none";
+  $("checkout").style.display = cantidad ? "grid" : "none";
+  $("cart-tools").style.display = cantidad ? "grid" : "none";
+  if (!cantidad) $("sent-banner").classList.remove("show");
+  dibujarExtras();
+  actualizarNotaPago();
+  sincronizarEnlaceWhatsApp();
+}
+
+function panel(abierto) {
+  $("drawer").classList.toggle("open", abierto);
+  $("backdrop").classList.toggle("open", abierto);
+  $("drawer").setAttribute("aria-hidden", !abierto);
+  $("backdrop").setAttribute("aria-hidden", !abierto);
+  document.body.classList.toggle("drawer-open", abierto);
+  if (abierto) trackEvent("open_cart", { items: Number($("count").textContent || 0) });
+}
+
+function vaciarTodo() {
+  carrito = {}; extrasSel = {}; guardar();
+  $("sent-banner").classList.remove("show");
+  dibujarCarrito();
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (t.classList.contains("add")) {
+    var id = t.dataset.id;
+    var p = buscar(id);
+    if (!p) return;
+    carrito[id] = (carrito[id] || 0) + 1;
+    guardar(); dibujarCarrito(); aviso("Agregado al carrito");
+    trackEvent("add_to_cart", { item_id: p.id, item_name: p.name, value: p.price });
+  }
+  if (t.dataset.d) {
+    var id = t.dataset.id; carrito[id] += +t.dataset.d;
+    if (carrito[id] <= 0) delete carrito[id];
+    guardar(); dibujarCarrito();
+  }
+  if (t.dataset.extra) {
+    var eid = t.dataset.extra;
+    extrasSel[eid] = !extrasSel[eid];
+    if (!extrasSel[eid]) delete extrasSel[eid];
+    guardar(); dibujarCarrito();
+    aviso(extrasSel[eid] ? "Extra agregado" : "Extra quitado");
+  }
+  if (t.classList.contains("bchip")) {
+    filtroPresupuesto = t.dataset.budget;
+    document.querySelectorAll(".bchip").forEach(function (b) { b.classList.toggle("active", b === t); });
+    dibujarCategorias();
+  }
+});
+
+CAMPOS_CHECKOUT.forEach(function (id) {
+  $(id).addEventListener("input", function () { guardarCheckout(); actualizarNotaPago(); sincronizarEnlaceWhatsApp(); });
+  $(id).addEventListener("change", function () { guardarCheckout(); actualizarNotaPago(); sincronizarEnlaceWhatsApp(); });
+});
+
+$("open").onclick = function () { panel(true); };
+$("float-open").onclick = function () { panel(true); };
+$("close").onclick = function () { panel(false); };
+$("backdrop").onclick = function () { panel(false); };
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") panel(false); });
+
+$("wa-send").onclick = function (e) {
+  if (!tieneItems()) { e.preventDefault(); aviso("Agrega un producto primero"); return; }
+  var nombre = $("c-nombre").value.trim();
+  var telefono = $("c-telefono").value.trim();
+  var direccion = $("c-direccion").value.trim();
+  if (!nombre) { e.preventDefault(); aviso("Escribe tu nombre"); $("c-nombre").focus(); return; }
+  if (!telefono) { e.preventDefault(); aviso("Escribe tu teléfono"); $("c-telefono").focus(); return; }
+  if (!direccion) { e.preventDefault(); aviso("Escribe la dirección"); $("c-direccion").focus(); return; }
+
+  var resumen = construirMensajePedido();
+  var url = linkWhatsApp(resumen.texto);
+  $("wa-send").href = url;
+  trackEvent("begin_whatsapp_checkout", { value: resumen.total, payment_method: $("c-pago").value });
+  $("sent-banner").classList.add("show");
+};
+
+$("confirm-clear").onclick = function () { vaciarTodo(); aviso("Carrito vaciado"); };
+$("clear-cart").onclick = function () { if (tieneItems()) { vaciarTodo(); aviso("Carrito vaciado"); } };
+
+$("copy-order").onclick = function () {
+  if (!tieneItems()) { aviso("El carrito está vacío"); return; }
+  var texto = construirMensajePedido().texto;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function () { aviso("Resumen copiado"); }).catch(function () { aviso("No se pudo copiar"); });
+  } else {
+    aviso("Copia el mensaje desde WhatsApp");
+  }
+};
+
+$("form").onsubmit = function (e) {
+  e.preventDefault();
+  var url = linkWhatsApp("Hola LUA, soy " + $("n").value + ". " + $("m").value);
+  var w = window.open(url, "_blank", "noopener");
+  if (!w) window.location.href = url;
+};
+
+document.querySelectorAll("[data-link]").forEach(function (a) { a.href = CONFIG[a.dataset.link]; });
+$("wa").href = linkWhatsApp("Hola LUA, quiero más información.");
+cargarCheckout();
+dibujarCategorias();
+dibujarCarrito();
+</script>
+</body>
+</html>
